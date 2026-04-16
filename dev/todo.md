@@ -113,3 +113,5 @@ aggr_id_attribute -> used to define what we add up, and where the splits can occ
 
 
 - detect when barcode length != what's in the allowed list, before it crashes...
+
+- inspect https://github.com/gui11aume/starcode
