@@ -9,8 +9,8 @@ The input section is mandatory.
 ```toml
 [input]
     bam = "filename.bam"  # What BAM file to quantify
-    correct_reads_for_clipping = false # optional see below.
-    max_skip_length = 150 # optional see section on correct_reads_for_clipping
+    correct_reads_for_clipping = true # optional, see below for the default.
+    max_skip_length = 150 # optional, defaults to 150. See section on correct_reads_for_clipping
 
 # one of
 [input.source]
@@ -25,14 +25,13 @@ The input section is mandatory.
 
 [input.source]
     mode = 'gtf'
-    filename` = "something.gtf" # may be gz
-    subformat = "GTF|GFF" 
+    filename = "something.gtf" # may be gz
+    subformat = "GTF|GFF" # optional, auto-detected if left off
     feature = "exon" # what feature are we counting
-    id_attribute = "exon_id" # the attribute to use as the ID of the feature
-    aggr_id_attribute = "gene_id" # optional. If set & different from id_attribute, we sum over this.
-    duplication_handling = "Collapse|Remove" # what to do with regions that occur multiple times in the GTF
-                                             # e.g. exons that occur in multiple transcripts.
-                                             # Defaults to Collapse.
+    id_attribute = "gene_id" # the attribute we count (and sum) per. Becomes the output's region id.
+    duplicate_handling = "Collapse|Rename" # optional, defaults to Collapse.
+                                           # What to do with regions that occur multiple times in the GTF
+                                           # e.g. exons that occur in multiple transcripts.
 ```
 
 ## Bam files
@@ -40,10 +39,15 @@ BAMs must be sorted and indexed in order to be quantified.
 You can use `samtools sort` and `samtools index` to do this.
 
 
-## Read positon correction
+## Read position correction
 
 The argument `correct_reads_for_clipping` controls whether we adjust read positions 
-for (soft) clipping, like umi-tools does. Only relevant if you deduplicate PerPosition.
+for (soft) clipping, like umi-tools does. Only relevant if you deduplicate PerPosition,
+or use `output.mode = 'StartPositions'`.
+
+If left off, it defaults to `true` if UMI deduplication is enabled (that's what umi-tools does), and
+to `false` otherwise. Setting it to `true` without UMI deduplication is an error,
+unless `output.mode = 'StartPositions'`.
 
 Does not influence the matching of reads to regions (genes).
 
@@ -62,24 +66,33 @@ not silently wrong results.
 Just use the reference in the bam file - i.e. when you have aligned to transcriptomes,
 or want to quantify reads per chromosome.
 
-### Bam_tag
+### bam_references
+
+Every reference (chromosome) in the BAM header is one region,
+spanning its full length. The region id is the reference name.
+
+### bam_tag
 
 If you already have a bam tag that defines what region this read belongs to,
-you can use the `bam_tag` source.
+you can use the `bam_tag` source. The tag's value is the region id.
 
 ### GTF
 
-mbf-bam-quantifier can read (GTF and GFF)[https://www.ensembl.org/info/website/upload/gff.html] files (subformat is not not auto-detected at the moment).
-Trigger both with `mode = 'GTF'` and the appropriate subformat.
+mbf-bam-quantifier can read [GTF and GFF](https://www.ensembl.org/info/website/upload/gff.html) files.
+Trigger both with `mode = 'gtf'`. The subformat is auto-detected (GFF if the attribute column contains a `=`),
+but you can set it explicitly with `subformat = 'GTF'` or `subformat = 'GFF'`.
+
+Regions sharing an `id_attribute` value are summed, so to count per gene, use
+`feature = 'exon'` and `id_attribute = 'gene_id'`.
 
 #### Duplicate region handling
 GTFs that contain transcripts have repeated regions, e.g. exons that occur in multiple transcripts.
 
-By default, we 'collapse' them - identical exons (with identical exon_id) will be counted once,
-and will be summed into the final per gene count (per `aggr_id_attribute`, more precisely).
+By default, we 'collapse' them - identical regions (same start, stop and `id_attribute`) will be counted once.
 
-The other option is to 'remove', which will ignore any reads in these exons
-(And report them multiple times in the output, with 0 reads each if `aggr_id_attribute` is not set!). 
+The other option is `Rename`, which keeps the duplicates as separate regions
+(renamed to `<id>-duplicate-<n>`). Reads hitting them then hit multiple regions,
+and are handled according to `strategy.multi_region`.
 That's what featureCounts does. (I'm not convinced this is actually a useful mode, but 
 we want to be able to emulate featureCounts).
 

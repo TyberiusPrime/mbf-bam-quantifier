@@ -29,13 +29,14 @@ and cell barcode based quantification.
 [input.source]
     mode = 'gtf'
     filename = 'Homo_sapiens.GRCh38.114.chr.gtf.gz' # e.g. from ensembl
-    feature = exon
+    feature = 'exon'
     id_attribute = 'gene_id'
 
 [umi] 
     # If set, trigger UMI deduplication,
-    # How do we group umis
-    grouping = 'unique'
+    # When are UMIs duplicates?
+    strategy.kind = 'unique'
+    # What reads are considered together?
     bucket = 'PerPosition'
 
     # where do they come from?
@@ -43,11 +44,12 @@ and cell barcode based quantification.
 
 [cell_barcodes]
     # if set, trigger single cell output
-	extract = {mode = "Tag", tag = "CB"} 
-	max_hamming = 0
+    extract = {mode = "Tag", tag = "CB"}
+    max_hamming = 0
+    allowlist_mode = 'PerRead'
 
     separator_char = '_'
-    whitelist_files = [ 'barcodes_1.txt', 'barcodes_2.txt', ]
+    allowlist_files = [ 'barcodes_1.txt', 'barcodes_2.txt', ]
 
 [[filter]] # zero or more filters to the reads.
     mode = 'secondary'
@@ -63,7 +65,7 @@ and cell barcode based quantification.
 ```
 
 Run ```mbf-bam-quantifier input.toml```, receive a MTX formatted file and statistics, and
-an optional annatoted BAM.
+an optional annotated BAM.
 
 
 

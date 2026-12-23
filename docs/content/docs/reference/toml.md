@@ -13,7 +13,7 @@ and allows for comments.
 
 JSON, while widely known, lacks comments.
 
-[TOML](https://toml.io) knowledge has spread wide with it's usage in python (and rust), 
-and apart from it's insistence on one-line inline maps fit's our use case very well.
+[TOML](https://toml.io) knowledge has spread widely with its usage in python (and rust), 
+and apart from its insistence on one-line inline maps fits our use case very well.
 
 

@@ -12,6 +12,6 @@ title: UMI homopolymer
     action = 'remove|keep_only' # see 'Filter steps' for details
 ```
 
-Filter reads that consist only of one base. E.g. 'AAAAA', 'TTTTT', 'GGGGG', 'CCCCC'.
+Filter reads whose UMI consists of only one base. E.g. 'AAAAA', 'TTTTT', 'GGGGG', 'CCCCC'.
 
 

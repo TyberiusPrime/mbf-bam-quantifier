@@ -6,8 +6,8 @@ weight: 10
 
 ```toml
 [[filter]]
-    mode = 'references'
-    references = ['chr1', 'chrX'] # at least one
+    mode = 'reference'
+    references = ['chr1', 'chrX'] # at least one, names as in the BAM header
     action = 'remove|keep_only' # see 'Filter steps' for details
 ```
 

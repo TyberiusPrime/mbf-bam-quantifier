@@ -13,7 +13,7 @@ weight: 12
 
 ```toml
 [[filter]]
-    mode = 'read1'
+    mode = 'read2'
     action = 'remove|keep_only' # see 'Filter steps' for details
 ```
 

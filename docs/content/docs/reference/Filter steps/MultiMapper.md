@@ -11,12 +11,12 @@ weight: 12
 ```
 
 
-Filter reads based on wether they have just one alignment,
+Filter reads based on whether they have just one alignment,
 or multiple.
 
 Based on their 'NH' tag being equal to 1.
 
-NH = "Number of reported alignments that contain the query in the current record""
+NH = "Number of reported alignments that contain the query in the current record"
 
 
  
