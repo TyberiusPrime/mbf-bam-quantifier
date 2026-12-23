@@ -57,6 +57,11 @@ not silently wrong results.
 
 ## Sources
 
+### bam_references
+
+Just use the reference in the bam file - i.e. when you have aligned to transcriptomes,
+or want to quantify reads per chromosome.
+
 ### Bam_tag
 
 If you already have a bam tag that defines what region this read belongs to,
