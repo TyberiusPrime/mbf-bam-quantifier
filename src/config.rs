@@ -219,7 +219,7 @@ pub enum OutputMode {
 impl std::fmt::Display for OutputMode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            OutputMode::None => write!(f, "Rone"),
+            OutputMode::None => write!(f, "None"),
             OutputMode::Region => write!(f, "Region"),
             OutputMode::SingleCell => write!(f, "SingleCell"),
             OutputMode::StartPositions => write!(f, "StartPositions"),
