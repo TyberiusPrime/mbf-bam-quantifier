@@ -1896,7 +1896,10 @@ impl Engine {
             .unwrap_or(false);
         while let Some(bam_result) = bam.read(&mut read) {
             bam_result?;
-            if let Some(anno_read) = idx_to_annotated.get_mut(&ii) {
+            // must advance on every read, the match below 'continue's
+            let idx = ii;
+            ii += 1;
+            if let Some(anno_read) = idx_to_annotated.get_mut(&idx) {
                 //remove old tags
                 for tag in [b"XF", b"XQ", b"XR", b"XP", b"CB", b"RX"] {
                     read.remove_aux(tag).ok();
@@ -2006,8 +2009,6 @@ impl Engine {
                 }
                 out_bam.write(&read)?;
             }
-
-            ii += 1
         }
         Ok(())
     }

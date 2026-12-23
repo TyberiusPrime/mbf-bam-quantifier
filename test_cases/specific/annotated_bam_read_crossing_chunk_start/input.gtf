@@ -1,0 +1,2 @@
+1	test	exon	179996000	179998000	.	+	.	gene_id "before_chunk_start";
+1	test	exon	180013000	180021000	.	+	.	gene_id "after_chunk_start";

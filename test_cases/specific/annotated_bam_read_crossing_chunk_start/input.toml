@@ -1,0 +1,21 @@
+# chr1 is split into 10mb chunks. A spliced read (20M5998N31M at 179,997,156)
+# starts before the chunk boundary at 180,000,000 and is fetched for the
+# 180mb chunk as well, where it is 'NotInRegion'.
+# Regression: the annotated.bam writer then stopped advancing its read index,
+# and dropped every following read of that chunk.
+# All 23 reads must end up in annotated.bam.
+[input]
+	bam = "input.bam"
+
+[input.source]
+	mode = "gtf"
+	filename = "input.gtf"
+	feature = "exon"
+	id_attribute = "gene_id"
+
+[strategy]
+	direction = "ignore"
+
+[output]
+	directory = "output"
+	write_annotated_bam = true

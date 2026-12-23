@@ -74,10 +74,13 @@ Don't create count outputs.
 
 If requested, we output the decisions on each read as `<directory>/annotated.bam`.
 
-We add the following tags (and remove the old values of XF, XQ, XR, XP, CB and RX if they were set in the BAM file):
+We add the following tags (and remove the old values of XF, XQ, XR, XP, CB and
+RX if they were set in the BAM file):
 
 Note that depending on where exactly reads are filtered or detected as duplicates,
 some of the tags may not be set.
+
+Reads on chromosomes that had no region coverage are not included in the annotated.bam
 
 ### XF - filter decision
 
@@ -88,11 +91,12 @@ some of the tags may not be set.
 - 6 - the read had no UMI
 - 7 - the read was an approximate UMI duplicate
 - 8 - the read was removed by the external_umi_thresholder_command
-- counted reads do not get an XF tag.
+- reads not filtered do not get an XF tag.
 
 ### XQ - correct hits
 
-Genes (regions) hit in the correct orientation, comma separated 
+Genes (regions) hit in the correct orientation, comma separated.
+Empty if the read hit no region.
 
 ### XR - reverse hits
 Genes (regions) hit in the incorrect orientation, comma separated 

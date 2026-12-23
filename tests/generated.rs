@@ -138,6 +138,11 @@ fn test_case_source_reference_reference_reverse_only() {
 }
 
 #[test]
+fn test_case_specific_annotated_bam_read_crossing_chunk_start() {
+    run_test(std::path::Path::new("test_cases/specific/annotated_bam_read_crossing_chunk_start"));
+}
+
+#[test]
 fn test_case_specific_bam_reference_and_unmap() {
     run_test(std::path::Path::new("test_cases/specific/bam_reference_and_unmap"));
 }
