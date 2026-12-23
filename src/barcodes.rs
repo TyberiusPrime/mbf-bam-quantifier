@@ -98,7 +98,8 @@ impl CellBarcodes {
         Ok(())
     }
 
-    pub fn check(&self, _config: &crate::config::Config) -> Result<()> {
+    pub fn check(&self, config: &crate::config::Config) -> Result<()> {
+        self.extract.check(config)?;
         Ok(())
     }
 
@@ -208,7 +209,6 @@ impl CellBarcodes {
         HammingResonatorWeighted,
         nalgebra_sparse::CooMatrix<i64>,
         Vec<i64>,
-
     )> {
         use itertools::Itertools;
         //read the barcodes, get us a hamming resonator with
@@ -292,8 +292,15 @@ impl CellBarcodes {
             // nalgebra writes "%%matrixmarket" but the canonical casing is "%%MatrixMarket".
             // Same byte length, so fix it in-place without touching the rest of the file.
             use std::io::{Seek, SeekFrom, Write};
-            let mut f = std::fs::OpenOptions::new().write(true).open(matrix_filename)
-                .with_context(|| format!("Failed to open matrix file for header fix: {:?}", matrix_filename))?;
+            let mut f = std::fs::OpenOptions::new()
+                .write(true)
+                .open(matrix_filename)
+                .with_context(|| {
+                    format!(
+                        "Failed to open matrix file for header fix: {:?}",
+                        matrix_filename
+                    )
+                })?;
             f.seek(SeekFrom::Start(2))?;
             f.write_all(b"MatrixMarket")?;
         }
@@ -382,7 +389,7 @@ impl CellBarcodes {
                 col_remap.push(Some(*barcode_to_column.get(best_barcode).unwrap()));
                 if hamming_dist == 0 {
                     total_perfect += barcode_sums[barcode_col];
-                }else {
+                } else {
                     total_corrected += barcode_sums[barcode_col];
                 }
             } else {
@@ -407,7 +414,12 @@ impl CellBarcodes {
             }
         }
         Self::write_corrected_matrix(new_coo, &hamming_db, barcode_filename, matrix_filename)?;
-        Self::write_correction_stats(matrix_stats_filename, total_perfect, total_corrected, total_uncorrectable)?;
+        Self::write_correction_stats(
+            matrix_stats_filename,
+            total_perfect,
+            total_corrected,
+            total_uncorrectable,
+        )?;
 
         Ok(())
     }
@@ -435,7 +447,8 @@ mod tests {
     fn parse_stats_file(path: &Path) -> HashMap<String, i64> {
         let content = std::fs::read_to_string(path).unwrap();
         let mut stats = HashMap::new();
-        for line in content.lines().skip(1) { // Skip header line
+        for line in content.lines().skip(1) {
+            // Skip header line
             if line.trim().is_empty() {
                 continue;
             }
@@ -607,11 +620,15 @@ mod tests {
 
         // Verify correction stats.
         // AAAA: perfect (10 total), CCCC: perfect (20 total) = 30 perfect
-        // AAAT: corrected to AAAA (3 total), CCCG: corrected to CCCC (3 total) = 6 corrected  
+        // AAAT: corrected to AAAA (3 total), CCCG: corrected to CCCC (3 total) = 6 corrected
         // GGGG: uncorrectable (33 total) = 33 uncorrectable
         assert_eq!(stats[&"total_perfect".to_string()], 30, "total_perfect");
         assert_eq!(stats[&"total_corrected".to_string()], 6, "total_corrected");
-        assert_eq!(stats[&"total_uncorrectable".to_string()], 33, "total_uncorrectable");
+        assert_eq!(
+            stats[&"total_uncorrectable".to_string()],
+            33,
+            "total_uncorrectable"
+        );
     }
 
     // ── allowlist order invariance ─────────────────────────────────────────────
@@ -687,7 +704,11 @@ mod tests {
         // GCGT: uncorrectable (9 total = 4+5) = 9 uncorrectable
         assert_eq!(stats[&"total_perfect".to_string()], 30, "total_perfect");
         assert_eq!(stats[&"total_corrected".to_string()], 3, "total_corrected");
-        assert_eq!(stats[&"total_uncorrectable".to_string()], 5, "total_uncorrectable");
+        assert_eq!(
+            stats[&"total_uncorrectable".to_string()],
+            5,
+            "total_uncorrectable"
+        );
     }
 
     // ── count-based tie-breaking ───────────────────────────────────────────────
@@ -724,7 +745,11 @@ mod tests {
         // No uncorrectable barcodes = 0 uncorrectable
         assert_eq!(stats[&"total_perfect".to_string()], 110, "total_perfect");
         assert_eq!(stats[&"total_corrected".to_string()], 5, "total_corrected");
-        assert_eq!(stats[&"total_uncorrectable".to_string()], 0, "total_uncorrectable");
+        assert_eq!(
+            stats[&"total_uncorrectable".to_string()],
+            0,
+            "total_uncorrectable"
+        );
     }
     #[test]
     fn test_correct_mtx_per_barcode_count_preference_swap() {
@@ -752,6 +777,10 @@ mod tests {
         // No uncorrectable barcodes = 0 uncorrectable
         assert_eq!(stats[&"total_perfect".to_string()], 110, "total_perfect");
         assert_eq!(stats[&"total_corrected".to_string()], 5, "total_corrected");
-        assert_eq!(stats[&"total_uncorrectable".to_string()], 0, "total_uncorrectable");
+        assert_eq!(
+            stats[&"total_uncorrectable".to_string()],
+            0,
+            "total_uncorrectable"
+        );
     }
 }

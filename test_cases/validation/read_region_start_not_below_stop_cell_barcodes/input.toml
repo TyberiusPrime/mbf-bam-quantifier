@@ -1,0 +1,17 @@
+# ReadRegion extractors must have start < stop (here: start > stop)
+[input]
+	bam = "input.bam"
+	source.mode = "bam_references"
+
+[umi]
+	strategy.kind = "unique"
+	bucket = "PerPosition"
+	extract = {mode = "ReadRegion", start = 0, stop = 4}
+
+[cell_barcodes]
+	extract = {mode = "ReadRegion", start = 8, stop = 4}
+	separator_char = "_"
+	allowlist_mode = "PerRead"
+
+[output]
+	directory = "output"

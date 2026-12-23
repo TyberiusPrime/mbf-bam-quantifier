@@ -11,7 +11,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::{
     barcodes::CellBarcodes,
     deduplication::{DeduplicationBucket, DeduplicationMode},
-    extractors::Extractor,
+    extractors::{Extractor, Extractors},
     filters::ReadFilter,
 };
 
@@ -286,8 +286,8 @@ pub struct UmiConfig {
 }
 
 impl UmiConfig {
-    fn check(&self, _config: &Config) -> Result<()> {
-        //self.extractor.check(config)?;
+    fn check(&self, config: &Config) -> Result<()> {
+        self.extractor.check(config)?;
         if let Some(ec) = self.external_umi_thresholder_command.as_ref() {
             match self.bucket {
                 DeduplicationBucket::PerPosition => {

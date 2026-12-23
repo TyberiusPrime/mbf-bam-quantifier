@@ -271,3 +271,13 @@ fn test_case_validation_invalid_bam_tag_0() {
 fn test_case_validation_invalid_bam_tag_1() {
     run_test(std::path::Path::new("test_cases/validation/invalid_bam_tag_1"));
 }
+
+#[test]
+fn test_case_validation_read_region_start_not_below_stop_cell_barcodes() {
+    run_test(std::path::Path::new("test_cases/validation/read_region_start_not_below_stop_cell_barcodes"));
+}
+
+#[test]
+fn test_case_validation_read_region_start_not_below_stop_umi() {
+    run_test(std::path::Path::new("test_cases/validation/read_region_start_not_below_stop_umi"));
+}
