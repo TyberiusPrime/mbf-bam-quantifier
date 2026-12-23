@@ -85,6 +85,9 @@ but you can set it explicitly with `subformat = 'GTF'` or `subformat = 'GFF'`.
 Regions sharing an `id_attribute` value are summed, so to count per gene, use
 `feature = 'exon'` and `id_attribute = 'gene_id'`.
 
+To count coding genes only on the exons of their coding transcripts,
+prepare the GTF with [mbf-restrict-gtf-to-coding](../restrict_gtf_to_coding/).
+
 #### Duplicate region handling
 GTFs that contain transcripts have repeated regions, e.g. exons that occur in multiple transcripts.
 

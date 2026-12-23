@@ -11,6 +11,7 @@ mod engine;
 mod extractors;
 mod filters;
 mod gtf;
+pub mod gtf_restrict;
 mod io;
 mod quantification;
 

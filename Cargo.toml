@@ -2,6 +2,7 @@
 name = "mbf-bam-quantifier"
 version = "0.1.0"
 edition = "2024"
+default-run = "mbf-bam-quantifier"
 
 [dependencies]
 anyhow = "1.0.98"
